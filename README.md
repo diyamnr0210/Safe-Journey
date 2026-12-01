@@ -4,9 +4,11 @@ Set a timer before a journey. If you don't tap **I'M SAFE** in time (plus a 30-s
 
 ## Run it
 ```bash
+git clone https://github.com/diyamnr0210/Safe-Journey.git
+cd Safe-Journey
 npm install
-cp .env.example .env      # add your Twilio keys (optional: without them SMS is printed to the console)
-npm start                 # http://localhost:3001
+cp .env.example .env      
+npm start                 
 ```
 
 ## Demo on your phone
