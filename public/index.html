@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #002e5f;        
+    --ink: #cdd6f4;       
+    --muted: #a6adc8;     
+    --card: #6a9fdf;      
+    --line: #4c64af;      
+    
+    --safe: #a6e3a1;      
+    --safe-dark: #11111b; 
+    
+    --warn: #f9e2af;      
+    --alarm: #f38ba8;     
+    
+    --primary: #bdd8f5;   
+    --primary-dark: #11111b; 
+
+    --font: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  
+  body { 
+    background: var(--bg); 
+    color: var(--ink); 
+    font-family: var(--font); 
+    display: flex; 
+    justify-content: center; 
+    padding: 20px 16px 40px; 
+  }
+  
+  main { width: 100%; max-width: 440px; }
+  h1 { font-size: 2rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.03em; }
+  .sub { color: var(--muted); margin: 0 0 22px; line-height: 1.4; }
+  
+  .card { 
+    background: var(--card); 
+    border: 1px solid var(--line); 
+    border-radius: 18px; 
+    padding: 20px; 
+  }
+
+  label { display: block; font-weight: 600; margin: 14px 0 6px; color: var(--ink); }
+  label:first-child { margin-top: 0; }
+  
+  /* --- INPUT FIELDS --- */
+  input { 
+    width: 100%; 
+    font: inherit; 
+    padding: 13px 14px; 
+    border: 1px solid var(--line); 
+    border-radius: 12px; 
+    background: var(--bg); /* Dark base instead of white */
+    color: var(--ink); 
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  
+  input:focus { border-color: var(--primary); }
+  input::placeholder { color: #6c7086; /* Overlay 1 */ }
+  
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  
+  /* --- QUICK SELECT PILLS --- */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  
+  .chip { 
+    font: inherit; 
+    font-size: 0.85rem; 
+    padding: 8px 14px; 
+    border-radius: 999px; 
+    border: 1.5px solid var(--line); 
+    background: var(--bg); 
+    color: var(--muted); 
+    cursor: pointer; 
+    transition: all 0.2s;
+  }
+  
+  .chip:hover { border-color: var(--safe); color: var(--ink); }
+  .chip.active { 
+    border-color: var(--safe); 
+    color: var(--safe-dark); 
+    background: var(--safe); 
+    font-weight: 600;
+  }
+
+  .primary { 
+    width: 100%; 
+    margin-top: 24px; 
+    font: inherit; 
+    font-weight: 700; 
+    font-size: 1.15rem; 
+    padding: 16px; 
+    border: 0; 
+    border-radius: 14px; 
+    background: var(--primary); 
+    color: var(--primary-dark); 
+    cursor: pointer; 
+    transition: opacity 0.2s;
+  }
+  
+  .primary:hover { opacity: 0.9; }
+  .primary:disabled { opacity: .5; cursor: wait; }
+  .error { color: var(--alarm); font-weight: 600; margin: 12px 0 0; min-height: 1.2em; }
+  .hide { display: none !important; }
+
+  .ring-wrap { position: relative; width: 260px; height: 260px; margin: 6px auto 18px; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--line); stroke-width: 12; }
+  .ring-fg { fill: none; stroke: var(--safe); stroke-width: 12; stroke-linecap: round; transition: stroke .3s; }
+  .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  
+  .time { font-family: var(--font-mono); font-size: 3.2rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.05em; }
+  .state { color: var(--muted); font-weight: 600; text-align: center; padding: 0 24px; font-size: 0.9rem; }
+  
+  .safe-btn { 
+    width: 100%; 
+    font: inherit; 
+    font-weight: 700; 
+    font-size: 1.8rem; 
+    padding: 30px 10px; 
+    border: 0; 
+    border-radius: 22px; 
+    background: var(--safe); 
+    color: var(--safe-dark); 
+    cursor: pointer; 
+    box-shadow: 0 6px 0 #6c9c68; 
+  }
+  
+  .safe-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #6c9c68; }
+  
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  .ghost { flex: 1; font: inherit; font-weight: 600; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; transition: background 0.2s; }
+  .ghost:hover { background: var(--line); }
+  
+  .meta { margin-top: 16px; font-size: .92rem; color: var(--muted); line-height: 1.5; }
+  .meta a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  
+  .grace .ring-fg { stroke: var(--warn); }
+  .grace .time, .grace .state { color: var(--warn); }
+  
+  .alerted .ring-fg { stroke: var(--alarm); }
+  .alerted .time, .alerted .state { color: var(--alarm); }
+  
+  .done { text-align: center; padding: 10px 0; }
+  .done h2 { font-size: 1.6rem; margin: 6px 0; }
+  
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Safe Return</h1>
+  <p class="sub">Set a timer before you travel. If you don't tap I'M SAFE in time, we text your contact your location.</p>
+
+  <section id="setup" class="card">
+    <label for="name">Your name (shown in the SMS)</label>
+    <input id="name" placeholder="Diya" autocomplete="given-name">
+    
+    <label for="phone">Emergency contact phone number</label>
+    <input id="phone" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="tel">
+    
+    <label for="minutes">Check in within (minutes)</label>
+    <input id="minutes" type="number" min="0.1" step="any" value="20">
+    
+    <div class="chips" aria-label="Quick timers">
+      <button class="chip" type="button" data-min="0.17">10 sec demo</button>
+      <button class="chip" type="button" data-min="1">1 min</button>
+      <button class="chip" type="button" data-min="15">15 min</button>
+      <button class="chip" type="button" data-min="30">30 min</button>
+      <button class="chip" type="button" data-min="60">1 hour</button>
+    </div>
+    
+    <button id="start" class="primary" type="button">Start my journey</button>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+
+  <section id="running" class="hide">
+    <div id="ringBox" class="card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle id="ring" class="ring-fg" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="ring-text">
+          <div id="time" class="time">--:--</div>
+          <div id="state" class="state">Journey in progress</div>
+        </div>
+      </div>
+      
+      <button id="safe" class="safe-btn" type="button">I'M SAFE</button>
+      
+      <div class="row">
+        <button id="extend" class="ghost" type="button">Need 10 more minutes</button>
+      </div>
+      
+      <div class="meta">
+        <div id="gps">Getting your location…</div>
+        <div>Contact's live link: <a id="trackLink" href="#" target="_blank" rel="noopener">open</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="finished" class="card hide">
+    <div class="done">
+      <h2 id="doneTitle"></h2>
+      <p id="doneText" class="sub"></p>
+      <button id="again" class="primary" type="button">Start a new journey</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const CIRC = 2 * Math.PI * 52;
+const KEY = 'safeReturnSession';
+let session = null, totalMs = 1, offset = 0, watchId = null, lastSent = 0, lastPos = null, wakeLock = null;
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+function applySession(s) { session = s; offset = s.serverNow - Date.now(); }
+const now = () => Date.now() + offset;
+const show = (id) => ['setup', 'running', 'finished'].forEach((x) => $(x).classList.toggle('hide', x !== id));
+
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', (e) => {
+  document.querySelectorAll('.chip').forEach(chip => chip.classList.remove('active'));
+  e.target.classList.add('active');
+  $('minutes').value = c.dataset.min; 
+}));
+
+function getPosition() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      () => resolve(null), { enableHighAccuracy: true, timeout: 8000 });
+  });
+}
+
+$('start').addEventListener('click', async () => {
+  $('error').textContent = '';
+  const minutes = parseFloat($('minutes').value);
+  if (!$('phone').value.trim()) return ($('error').textContent = 'Enter your emergency contact\'s phone number.');
+  if (!(minutes > 0)) return ($('error').textContent = 'Enter how many minutes until you check in.');
+  $('start').disabled = true; $('start').textContent = 'Getting your location…';
+  const pos = await getPosition();
+  try {
+    const s = await api('/api/start', {
+      phoneNumber: $('phone').value, name: $('name').value.trim(),
+      seconds: Math.round(minutes * 60), lat: pos && pos.lat, lon: pos && pos.lon,
+    });
+    applySession(s); totalMs = s.deadline - now();
+    localStorage.setItem(KEY, JSON.stringify({ id: s.sessionId, totalMs }));
+    begin(pos);
+  } catch (e) { $('error').textContent = e.message; }
+  $('start').disabled = false; $('start').textContent = 'Start my journey';
+});
+
+function begin(pos) {
+  show('running');
+  $('trackLink').href = '/track/' + session.trackId;
+  $('gps').textContent = pos ? 'Location shared with your contact' : 'Location unavailable: allow location access so your contact can find you';
+  startWatching();
+  requestWakeLock();
+}
+
+function startWatching() {
+  if (!navigator.geolocation || watchId !== null) return;
+  watchId = navigator.geolocation.watchPosition((p) => {
+    lastPos = { lat: p.coords.latitude, lon: p.coords.longitude };
+    $('gps').textContent = 'Location shared with your contact';
+    pushLocation();
+  }, () => { $('gps').textContent = 'Location unavailable: allow location access'; }, { enableHighAccuracy: true, maximumAge: 5000 });
+}
+async function pushLocation(force) {
+  if (!session || !lastPos) return;
+  if (!force && Date.now() - lastSent < 10000) return; // throttle to every 10s
+  lastSent = Date.now();
+  try { applySession(await api('/api/location', { sessionId: session.sessionId, ...lastPos })); } catch {}
+}
+async function requestWakeLock() { try { wakeLock = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && session) requestWakeLock(); });
+
+$('safe').addEventListener('click', async () => {
+  try { applySession(await api('/api/safe', { sessionId: session.sessionId })); } catch (e) { alert(e.message); }
+  render();
+});
+$('extend').addEventListener('click', async () => {
+  try {
+    applySession(await api('/api/extend', { sessionId: session.sessionId, seconds: 600 }));
+    totalMs = Math.max(totalMs, session.deadline - now());
+    localStorage.setItem(KEY, JSON.stringify({ id: session.sessionId, totalMs }));
+  } catch (e) { alert(e.message); }
+});
+$('again').addEventListener('click', () => { stopAll(); show('setup'); });
+
+function stopAll() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; session = null; lastPos = null; localStorage.removeItem(KEY);
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+const fmt = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+function render() {
+  if (!session) return;
+  const box = $('ringBox');
+  if (session.status === 'safe') {
+    stopAll(); show('finished');
+    $('doneTitle').textContent = 'Glad you made it';
+    $('doneText').textContent = 'Timer cancelled. No message was sent.';
+    return;
+  }
+  if (session.status === 'alerting' || session.status === 'alerted' || session.status === 'failed') {
+    box.className = 'card alerted'; $('safe').textContent = 'I\'M SAFE';
+    $('time').textContent = '00:00';
+    $('state').textContent = session.status === 'failed' ? 'Alert could not be sent. Call your contact.' : 'Alert sent to your contact. Tap I\'M SAFE to tell them you\'re okay.';
+    $('ring').style.strokeDashoffset = CIRC;
+    return;
+  }
+  const remaining = session.deadline - now();
+  if (remaining > 0) {
+    box.className = 'card';
+    $('time').textContent = fmt(remaining);
+    $('state').textContent = 'Journey in progress';
+    $('ring').style.strokeDashoffset = CIRC * (1 - Math.min(1, remaining / totalMs));
+  } else {
+    const graceLeft = session.deadline + session.graceMs - now();
+    box.className = 'card grace';
+    $('time').textContent = fmt(graceLeft);
+    $('state').textContent = 'Are you okay? Tap I\'M SAFE or we alert your contact.';
+    $('ring').style.strokeDashoffset = CIRC * (1 - Math.max(0, graceLeft / session.graceMs));
+  }
+}
+$('ring').style.strokeDasharray = CIRC;
+
+setInterval(render, 250);
+setInterval(async () => { // re-sync with the server (also catches alerts sent while this tab slept)
+  if (!session) return;
+  try { applySession(await api('/api/session/' + session.sessionId)); } catch {}
+  pushLocation(true);
+}, 5000);
+
+// Resume after a refresh
+(async () => {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (!saved) return;
+  try {
+    applySession(await api('/api/session/' + saved.id));
+    totalMs = saved.totalMs || Math.max(1, session.deadline - now());
+    if (session.status === 'safe') return localStorage.removeItem(KEY);
+    begin(null); render();
+  } catch { localStorage.removeItem(KEY); }
+})();
+</script>
+</body>
+</html>

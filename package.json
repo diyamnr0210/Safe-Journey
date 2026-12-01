@@ -1,0 +1,13 @@
+{
+  "name": "safe-return",
+  "version": "1.0.0",
+  "description": "Check-in timer that texts your emergency contact your live location if you don't tap I'M SAFE.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "twilio": "^5.3.0"
+  }
+}

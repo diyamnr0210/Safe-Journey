@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Return: live location</title>
+<style>
+  :root { --bg:#e9efec; --ink:#13302a; --muted:#5a6f68; --line:#cbd8d3; --safe:#1c9b52; --alarm:#d4372a; --warn:#c97a10; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; display:flex; justify-content:center; padding:16px; }
+  main { width:100%; max-width:560px; }
+  h1 { font-size:1.5rem; margin:6px 0 12px; }
+  .badge { display:inline-block; font-weight:700; padding:6px 12px; border-radius:999px; color:#fff; background:var(--warn); }
+  .badge.safe { background:var(--safe); } .badge.alerted, .badge.failed { background:var(--alarm); }
+  .info { color:var(--muted); margin:10px 0; line-height:1.5; }
+  iframe { width:100%; height:420px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+  a { color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Live location</h1>
+  <span id="badge" class="badge">Loading…</span>
+  <p id="info" class="info"></p>
+  <iframe id="map" title="Map" class="hide" loading="lazy"></iframe>
+  <p class="info"><a id="open" href="#" target="_blank" rel="noopener">Open in Google Maps</a></p>
+</main>
+<script>
+const trackId = location.pathname.split('/').pop();
+let shown = '';
+const labels = { active: 'Journey in progress', safe: 'Checked in safely', alerting: 'Alert triggered', alerted: 'Missed check-in', failed: 'Missed check-in' };
+async function poll() {
+  try {
+    const r = await fetch('/api/track/' + trackId);
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    const who = d.name || 'Your contact';
+    document.getElementById('title').textContent = who + '\'s location';
+    const badge = document.getElementById('badge');
+    badge.textContent = labels[d.status] || d.status; badge.className = 'badge ' + d.status;
+    if (d.lat != null) {
+      const key = d.lat + ',' + d.lon;
+      if (key !== shown) {
+        shown = key;
+        document.getElementById('map').src = `https://maps.google.com/maps?q=${key}&z=16&output=embed`;
+        document.getElementById('open').href = `https://www.google.com/maps?q=${key}`;
+      }
+      const ago = Math.max(0, Math.round((d.serverNow - d.locationUpdatedAt) / 1000));
+      document.getElementById('info').textContent = `Location updated ${ago < 60 ? ago + ' seconds' : Math.round(ago / 60) + ' minutes'} ago.`;
+    } else {
+      document.getElementById('info').textContent = 'No location has been shared yet.';
+    }
+  } catch { document.getElementById('info').textContent = 'This tracking link is not valid.'; }
+}
+poll(); setInterval(poll, 3000);
+</script>
+</body>
+</html>
